@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>天气卡片 Weather Card</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --card: rgba(255, 255, 255, 0.08);
+        --border: rgba(255, 255, 255, 0.14);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.68);
+        --shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+          "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+        background: radial-gradient(1200px 700px at 20% 10%, #223a7a 0%, transparent 55%),
+          radial-gradient(1000px 700px at 80% 30%, #166a6a 0%, transparent 55%),
+          radial-gradient(800px 500px at 50% 90%, #4a1f6b 0%, transparent 55%),
+          var(--bg);
+        color: var(--text);
+      }
+
+      .card {
+        width: min(420px, 92vw);
+        border-radius: 18px;
+        padding: 18px 18px 16px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+      }
+
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .place {
+        display: grid;
+        gap: 4px;
+      }
+
+      .city {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      .sub {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .badge {
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        padding: 6px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .mid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        margin-top: 14px;
+        gap: 12px;
+      }
+
+      .temp {
+        display: grid;
+        gap: 4px;
+      }
+
+      .value {
+        font-size: 54px;
+        font-weight: 800;
+        line-height: 1;
+      }
+
+      .desc {
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .icon {
+        width: 96px;
+        height: 96px;
+        display: grid;
+        place-items: center;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+      }
+
+      .icon span { font-size: 52px; }
+
+      .grid {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .stat {
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+      }
+
+      .k {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .v {
+        margin-top: 6px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .foot {
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.08);
+        padding: 10px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .btn:active { transform: translateY(1px); }
+
+      .note {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="group" aria-label="天气卡片">
+      <div class="top">
+        <div class="place">
+          <div class="city" id="city">北京</div>
+          <div class="sub" id="time">--</div>
+        </div>
+        <div class="badge" id="aqi">AQI --</div>
+      </div>
+
+      <div class="mid">
+        <div class="temp">
+          <div class="value"><span id="temp">--</span><span style="font-size: 24px; font-weight: 800;">°C</span></div>
+          <div class="desc" id="desc">--</div>
+        </div>
+        <div class="icon" aria-hidden="true"><span id="icon">⛅</span></div>
+      </div>
+
+      <section class="grid" aria-label="天气指标">
+        <div class="stat">
+          <div class="k">体感</div>
+          <div class="v"><span id="feels">--</span>°C</div>
+        </div>
+        <div class="stat">
+          <div class="k">湿度</div>
+          <div class="v"><span id="humidity">--</span>%</div>
+        </div>
+        <div class="stat">
+          <div class="k">风速</div>
+          <div class="v"><span id="wind">--</span> m/s</div>
+        </div>
+      </section>
+
+      <div class="foot">
+        <button class="btn" id="refresh">刷新（模拟）</button>
+        <div class="note">示例卡片：无真实 API 调用</div>
+      </div>
+    </main>
+
+    <script>
+      const nowText = () => {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      const presets = [
+        { city: '北京', temp: 2, feels: -1, humidity: 35, wind: 3.6, aqi: 78, desc: '多云转晴', icon: '⛅' },
+        { city: '上海', temp: 8, feels: 6, humidity: 62, wind: 4.2, aqi: 45, desc: '小雨', icon: '🌧️' },
+        { city: '深圳', temp: 19, feels: 20, humidity: 71, wind: 2.1, aqi: 32, desc: '晴朗', icon: '☀️' },
+        { city: '成都', temp: 6, feels: 5, humidity: 79, wind: 1.8, aqi: 90, desc: '雾', icon: '🌫️' },
+      ];
+
+      const setText = (id, v) => (document.getElementById(id).textContent = String(v));
+
+      function render(p) {
+        setText('city', p.city);
+        setText('temp', p.temp);
+        setText('feels', p.feels);
+        setText('humidity', p.humidity);
+        setText('wind', p.wind);
+        setText('desc', p.desc);
+        setText('time', `更新时间：${nowText()}`);
+        setText('aqi', `AQI ${p.aqi}`);
+        setText('icon', p.icon);
+      }
+
+      document.getElementById('refresh').addEventListener('click', () => {
+        render(pick(presets));
+      });
+
+      render(pick(presets));
+    </script>
+  </body>
+</html>
